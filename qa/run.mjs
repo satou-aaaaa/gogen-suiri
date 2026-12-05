@@ -364,7 +364,9 @@ try {
     const q = await newPage(390, ctx); await closeHow(q);
     const d = await q.evaluate(() => __gg.lateDays(__gg.load())[0]);
     if (d) {
-      await q.click("#go-cal"); await q.click(`.cal .miss[data-k="${d}"]`);
+      // 取りこぼした日（昨日）が前の月なら、前の月を開いてから押す（進めた今日が1日のとき。shared-workflows incidents/2026-11-28-qa-cal-month-end.md）
+      await q.click("#go-cal"); if (!(await q.locator(`.cal .miss[data-k="${d}"]`).count())) await q.click("#prev");
+      await q.click(`.cal .miss[data-k="${d}"]`);
       await ctx.clock.setFixedTime(later + 9 * 864e5);
       const c = await curOf(q);
       if (c.kind === "b1") await q.click(`.card[data-j="${c.cards.indexOf(c.ans[0])}"]`); else await q.click(`.ch[data-j="${c.opts.indexOf(c.ans)}"]`);
